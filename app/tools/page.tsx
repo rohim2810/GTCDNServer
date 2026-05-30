@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 import {
   ArrowRightLeft,
   Binary,
@@ -192,30 +192,33 @@ export default function ToolsPage() {
                 </div>
               </div>
 
-              {/* tool panel */}
+              {/* tool panel — all tools stay mounted to preserve state across tab switches */}
               <div className={`flex min-h-0 flex-1 flex-col ${activeTool === "editor" ? "overflow-hidden" : "tools-scroll overflow-y-auto"} px-5 py-6 md:px-7 md:py-7`}>
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeTool}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16, ease: "easeOut" }}
-                    className={activeTool === "editor" ? "flex min-h-0 flex-1 flex-col" : "w-full"}
-                  >
-                    {activeTool === "converter" ? (
-                      <ConverterTool />
-                    ) : activeTool === "hash" ? (
-                      <HashTool />
-                    ) : activeTool === "rttex" ? (
-                      <RttexTool />
-                    ) : activeTool === "resize-image" ? (
-                      <ResizeImageTool />
-                    ) : (
-                      <EditorTool />
-                    )}
-                  </motion.div>
-                </AnimatePresence>
+                {(
+                  [
+                    { id: "converter" as const, render: () => <ConverterTool /> },
+                    { id: "hash" as const, render: () => <HashTool /> },
+                    { id: "rttex" as const, render: () => <RttexTool /> },
+                    { id: "resize-image" as const, render: () => <ResizeImageTool /> },
+                    { id: "editor" as const, render: () => <EditorTool /> },
+                  ] satisfies Array<{ id: ToolId; render: () => React.ReactNode }>
+                ).map(({ id, render }) => {
+                  const isActive = activeTool === id
+                  return (
+                    <div
+                      key={id}
+                      className={
+                        isActive
+                          ? id === "editor"
+                            ? "flex min-h-0 flex-1 flex-col"
+                            : "w-full"
+                          : "hidden"
+                      }
+                    >
+                      {render()}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </div>

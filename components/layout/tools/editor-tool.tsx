@@ -32,7 +32,7 @@ const FIELD_GROUPS: { label: string; fields: (keyof ItemEntry)[] }[] = [
   },
   {
     label: "Audio / Extra",
-    fields: ["extra_file", "extra_file_hash", "audio_volume", "extra_options", "extra_options2", "punch_options"],
+    fields: ["extra_file", "extra_file_hash", "audio_volume", "extra_options", "extra_options2", "punch_options", "hit_sound_fx", "hit_sound_fx_hash"],
   },
   {
     label: "Pet",
@@ -42,6 +42,10 @@ const FIELD_GROUPS: { label: string; fields: (keyof ItemEntry)[] }[] = [
     label: "Seed / Grow",
     fields: ["seed_base", "seed_overlay", "tree_base", "tree_leaves", "grow_time"],
   },
+  {
+    label: "Custom Render",
+    fields: ["str_version_16", "int_version_18"],
+  },
 ]
 
 // @note returns true for fields that should be read-only in the editor
@@ -50,6 +54,8 @@ function isReadOnly(field: keyof ItemEntry): boolean {
 }
 
 function fieldLabel(key: string): string {
+  if (key === "str_version_16") return "Custom Render"
+  if (key === "int_version_18") return "Custom Render Hash"
   return key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())
 }
 

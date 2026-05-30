@@ -64,6 +64,9 @@ export interface ItemEntry {
   str_version_22?: string
   int_version_23?: number
   int_version_24?: number
+  hit_sound_fx?: string
+  hit_sound_fx_hash?: number
+  int_version_26?: number
 }
 
 export interface ItemsDat {
@@ -152,9 +155,9 @@ export function decodeItemsDat(buffer: Uint8Array): ItemsDat {
   const version = readNumber(buffer, 0, 2)
   const itemCount = readNumber(buffer, 2, 4)
 
-  if (version > 24)
+  if (version > 26)
     throw new Error(
-      `items.dat version ${version} is not supported (max: 24)`,
+      `items.dat version ${version} is not supported (max: 26)`,
     )
 
   const items: ItemEntry[] = []
@@ -386,6 +389,18 @@ export function decodeItemsDat(buffer: Uint8Array): ItemsDat {
       item.int_version_24 = readNumber(buffer, pos, 1)
       pos += 1
     }
+    if (version >= 25) {
+      len = readNumber(buffer, pos, 2)
+      pos += 2
+      item.hit_sound_fx = readString(buffer, pos, len, false)
+      pos += len
+      item.hit_sound_fx_hash = readNumber(buffer, pos, 4)
+      pos += 4
+    }
+    if (version >= 26) {
+      item.int_version_26 = readNumber(buffer, pos, 1)
+      pos += 1
+    }
 
     items.push(item)
   }
@@ -592,6 +607,19 @@ export function encodeItemsDat(data: ItemsDat): Uint8Array {
     }
     if (data.version >= 24 && item.int_version_24 !== undefined) {
       writeNumber(buf, pos, 1, item.int_version_24)
+      pos += 1
+    }
+    if (data.version >= 25) {
+      const fx = item.hit_sound_fx ?? ""
+      writeNumber(buf, pos, 2, fx.length)
+      pos += 2
+      writeString(buf, pos, fx.length, fx, false)
+      pos += fx.length
+      writeNumber(buf, pos, 4, item.hit_sound_fx_hash ?? 0)
+      pos += 4
+    }
+    if (data.version >= 26 && item.int_version_26 !== undefined) {
+      writeNumber(buf, pos, 1, item.int_version_26)
       pos += 1
     }
   }
@@ -832,6 +860,19 @@ export function encodeItemsDatFromTxt(txt: string): Uint8Array {
       }
       if (version >= 24) {
         writeNumber(buf, pos, 1, Number(parts[54] ?? 0))
+        pos += 1
+      }
+      if (version >= 25) {
+        const fx = parts[55] ?? ""
+        writeNumber(buf, pos, 2, fx.length)
+        pos += 2
+        writeString(buf, pos, fx.length, fx, false)
+        pos += fx.length
+        writeNumber(buf, pos, 4, Number(parts[56] ?? 0))
+        pos += 4
+      }
+      if (version >= 26) {
+        writeNumber(buf, pos, 1, Number(parts[57] ?? 0))
         pos += 1
       }
     }
